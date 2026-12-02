@@ -1,0 +1,15 @@
+{
+  "originHash" : "ded9f544ca4dd0c8d01002ec1bfe368d4a13d27aafe3734393b519857d347508",
+  "pins" : [
+    {
+      "identity" : "swift-ac-foundation",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-foundation",
+      "state" : {
+        "branch" : "release/AtCoder/2025",
+        "revision" : "9affe451d311e3c82c7eb3aefd06b22565cf1508"
+      }
+    }
+  ],
+  "version" : 3
+}

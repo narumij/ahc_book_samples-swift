@@ -1,0 +1,357 @@
+// ==== LICENSE BEGIN ====
+// ahc_book_samples
+// https://github.com/thun-c/ahc_book_samples
+//
+// MIT License
+//
+// Copyright (c) 2026 Eita Aoki
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+// ==== LICENSE END ====
+
+// このファイルは ahc_book_samples の 04_local/src/04_hill_climb.cpp を、生成AIを用いてSwiftに翻訳したものです。
+// 前提とする処理系: AtCoder Swift 6.2.0
+import AcFoundation
+import MT19937
+
+let H = 50  // 盤面の縦方向の大きさ
+let W = 50  // 盤面の横方向の大きさ
+let TILE_N = H * W  // 多めに見積もったタイルの総数
+nonisolated(unsafe) var first_coord = 0  // 高橋くんの初期位置:(y,x)はy*W+xとして表現する
+nonisolated(unsafe) var tiles = [Int](repeating: 0, count: H * W)  // tiles[coord1]とtiles[coord2]が同じなら同じタイル
+nonisolated(unsafe) var points = [Int](repeating: 0, count: H * W)  // tiles[coord]を訪れた場合の得点
+nonisolated(unsafe) var next_coords = [[Int]](repeating: [], count: H * W)  // next_coords[coord]=coordの隣のリスト
+// 同じseedを使う。C++版のmt19937とは乱数列が異なる。
+nonisolated(unsafe) var rng = mt19937_64(seed: 0)
+
+struct Timer {
+  var start: Date
+
+  init() {
+    start = Date()
+  }
+
+  mutating func reset() {
+    start = Date()
+  }
+
+  //@brief プログラムの実行時間を取得する
+  //@return プログラムの実行時間(秒)
+  func getTime() -> Double {
+    let now = Date()
+    return now.timeIntervalSince(start)
+  }
+}
+nonisolated(unsafe) var timer = Timer()
+
+// 入力を受け取る
+func input() {
+  var sy = 0
+  var sx = 0
+  sy = Int.stdin
+  sx = Int.stdin
+  first_coord = sy * W + sx
+  for y in 0..<H {
+    for x in 0..<W {
+      tiles[y * W + x] = Int.stdin
+    }
+  }
+  for y in 0..<H {
+    for x in 0..<W {
+      points[y * W + x] = Int.stdin
+    }
+  }
+}
+
+func preprocess() {
+  // 各座標から行ける場所(盤面の枠内かつタイルが異なる)をメモしておく
+  let dy = [1, 0, -1, 0]
+  let dx = [0, 1, 0, -1]
+  for y in 0..<H {
+    for x in 0..<W {
+      let coord = y * W + x
+      for d in 0..<4 {
+        let ty = y + dy[d]
+        let tx = x + dx[d]
+        if ty >= 0 && ty < H && tx >= 0 && tx < W {
+          let tcoord = ty * W + tx
+          if tiles[coord] != tiles[tcoord] {
+            next_coords[coord].append(tcoord)
+          }
+        }
+      }
+    }
+  }
+}
+
+// 始点を指定して探索するクラス
+struct DfsSolver {
+  // visiteds_[tile]はtileが踏まれたかどうかを表す
+  var visiteds_ = [Bool](repeating: false, count: TILE_N)
+  var path_: [Int] = []  // coordのリスト。今探索中のパス
+  var best_path_: [Int] = []  // coordのリスト。今のところ一番いいパス
+  var best_score_ = 0  // 今のところ一番いいスコア
+  var score_ = 0  // 今探索中のパスのスコア
+  var remaining_search_cnt_ = 0  // 残り探索回数
+
+  // dfsを開始する。dfsは再帰で実装するので開始する関数が必要
+  mutating func start() {
+    best_path_.removeAll(keepingCapacity: true)
+    score_ = 0
+    for i in visiteds_.indices { visiteds_[i] = false }
+    path_.removeAll(keepingCapacity: true)
+    remaining_search_cnt_ = 4000
+    dfs(first_coord)
+  }
+
+  // 座標coordを始点とした探索
+  mutating func dfs(_ coord: Int) {
+    if remaining_search_cnt_ <= 0 {
+      return
+    }
+    remaining_search_cnt_ -= 1
+    path_.append(coord)  // 座標をパスに追加
+    score_ += points[coord]  // 座標を踏んだことで得られるポイントをスコアに加算
+    visiteds_[tiles[coord]] = true  // 座標に紐づくタイルを訪問済みとして記録
+
+    // 今のスコアが今までの最高スコアより高い場合、最高スコアとパスを更新
+    if best_score_ < score_ {
+      best_score_ = score_
+      best_path_ = path_
+    }
+
+    // 未訪問で隣接している座標のリストを取得する
+    var legal_next_coords: [Int] = []
+    for next_coord in next_coords[coord] {
+      if !visiteds_[tiles[next_coord]] {
+        legal_next_coords.append(next_coord)
+      }
+    }
+    // 未訪問で隣接している座標を探索
+    for next_coord in legal_next_coords {
+      if !visiteds_[tiles[next_coord]] {
+        dfs(next_coord)
+      }
+    }
+
+    // 探索が終わった座標に関する情報を巻き戻す
+    path_.removeLast()  // 座標をパスから削除
+    score_ -= points[coord]  // 座標を踏んだことで得られるポイントをスコアから減算
+    visiteds_[tiles[coord]] = false  // 座標に紐づくタイルを訪問済みとして記録から解除
+  }
+}
+
+// 始点と終点を指定して問題の一部を探索するクラス
+// 近傍計算に使う
+struct DfsPartSolver {
+  // visiteds_[tile]はtileが踏まれたかどうかを表す
+  var visiteds_ = [Bool](repeating: false, count: TILE_N)
+  var path_: [Int] = []  // coordのリスト。今探索中のパス
+  var best_path_: [Int] = []  // coordのリスト。今のところ一番いいパス
+  var best_score_ = 0  // 今のところ一番いいスコア
+  var score_ = 0  // 今探索中のパスのスコア
+  var remaining_search_cnt_ = 0  // 残り探索回数
+  var goal_ = 0  // 目標地点
+
+  // dfsを開始する。dfsは再帰で実装するので開始する関数が必要
+  // DfsSolverのstartとは以下の点で異なる
+  //  始点、終点を指定する
+  //  注目しない部分はタイルが踏まれているものとして初期化する
+  mutating func start(_ start: Int, _ goal: Int, _ visiteds: [Bool], _ remaining_search_cnt: Int) {
+    goal_ = goal
+    best_path_.removeAll(keepingCapacity: true)
+    best_score_ = 0
+    score_ = 0
+    visiteds_ = visiteds
+    path_.removeAll(keepingCapacity: true)
+    remaining_search_cnt_ = remaining_search_cnt
+    dfs(start, true)
+  }
+
+  // coordを始点としてgoal_を終点とした探索
+  mutating func dfs(_ coord: Int, _ is_start: Bool = false) {
+    if remaining_search_cnt_ <= 0 {
+      return
+    }
+    remaining_search_cnt_ -= 1
+    // 始点は追加経路に含めない
+    if !is_start {
+      path_.append(coord)
+      score_ += points[coord]
+      visiteds_[tiles[coord]] = true
+    }
+    if coord != goal_ {
+      var legal_next_coords: [Int] = []
+      for next_coord in next_coords[coord] {
+        if !visiteds_[tiles[next_coord]] {
+          legal_next_coords.append(next_coord)
+        } else if next_coord == goal_ {
+          // goalにたどり着いた時点で探索を終了
+          best_score_ = score_
+          best_path_ = path_
+          remaining_search_cnt_ = 0
+          return
+        }
+      }
+      legal_next_coords.shuffle(using: &rng)
+      for next_coord in legal_next_coords {
+        if !visiteds_[tiles[next_coord]] {
+          dfs(next_coord)
+          if remaining_search_cnt_ == 0 {
+            return
+          }
+        }
+      }
+    }
+
+    // 始点はパスに積んでいないので、始点以外のみ巻き戻す
+    if !is_start {
+      path_.removeLast()  // 座標をパスから削除
+      score_ -= points[coord]  // 座標を踏んだことで得られるポイントをスコアから減算
+      visiteds_[tiles[coord]] = false  // 座標に紐づくタイルを訪問済みとして記録から解除
+    }
+  }
+}
+
+struct LocalSearchSolver {
+  var best_path_: [Int] = []  // coordのリスト。今までに遷移してきた現在のパス
+
+  init(_ now_path: [Int]) { best_path_ = now_path }
+
+  // now_pathのstart_path_idからend_path_idの間にupdate_pathで置き換えたパスを生成
+  func getInsertedPath(
+    _ now_path: [Int], _ start_path_id: Int, _ end_path_id: Int, _ update_path: [Int]
+  ) -> [Int] {
+    // 今回生成した部分パスを挿入した全体パスを生成
+    var inserted_path: [Int] = []
+    for i in stride(from: 0, through: start_path_id, by: 1) {
+      inserted_path.append(now_path[i])
+    }
+
+    for i in 0..<update_path.count {
+      inserted_path.append(update_path[i])
+    }
+
+    for i in end_path_id..<now_path.count {
+      inserted_path.append(now_path[i])
+    }
+    return inserted_path
+  }
+
+  mutating func hillClimb() {
+    let end_time: Double = 1.9
+
+    var now_visiteds = [Bool](repeating: false, count: TILE_N)  // 現在の経路の訪問状態
+    var dfs_part_solver = DfsPartSolver()  // 始点と終点を指定してつなぐ経路を探索するクラス
+    // 現在の経路の訪問状態を初期化
+    for i in 0..<best_path_.count {
+      now_visiteds[tiles[best_path_[i]]] = true
+    }
+
+    while true {
+      // 制限時間になったら終了
+      let elapsed_time: Double = timer.getTime()
+      if elapsed_time > end_time {
+        break
+      }
+
+      // 消すパスの長さをランダムに決定
+      let min_delete_path_length = 2
+      let max_delete_path_length = max(
+        Int(Double(best_path_.count) * 0.05),
+        min_delete_path_length)
+
+      let di_delete = min_delete_path_length...max_delete_path_length
+      let delete_path_length = Int.random(in: di_delete, using: &rng)
+      // 消すパスの開始位置をランダムに決定
+
+      let di_start = 0...(best_path_.count - 1 - delete_path_length)
+      let start_path_id = Int.random(in: di_start, using: &rng)
+      // 消すパスの終了位置を決定
+      let end_path_id = start_path_id + delete_path_length
+
+      // 消したパスを除いた部分の訪問状態をメモ
+      var next_visiteds = now_visiteds
+      // 探索するパスの長さよりちょっと多いぐらいの探索をする
+      let remaining_search_cnt = 4 * delete_path_length
+
+      // start_path_idとend_path_idの間のパスを未訪問にし、
+      // 削った部分のスコアをメモする
+      var now_score = 0
+      for i in stride(from: start_path_id + 1, through: end_path_id - 1, by: 1) {
+        now_score += points[best_path_[i]]
+        next_visiteds[tiles[best_path_[i]]] = false
+      }
+
+      // 消したパスの始点から終点をつなぐDFSを実行
+      dfs_part_solver.start(
+        best_path_[start_path_id], best_path_[end_path_id],
+        next_visiteds, remaining_search_cnt)
+      let next_score = dfs_part_solver.best_score_
+      let diff = next_score - now_score
+      // 経路が見つかり、スコアが改善したら経路を更新
+      if dfs_part_solver.best_path_.count > 0 && diff > 0 {
+        // visitedsの更新
+        now_visiteds = dfs_part_solver.visiteds_
+        // 今回生成した部分パスを挿入した全体パスを生成
+        best_path_ = getInsertedPath(
+          best_path_, start_path_id, end_path_id, dfs_part_solver.best_path_)
+      }
+    }
+  }
+}
+
+// 解を出力する
+func output(_ now_path: [Int]) {
+  // now_pathは座標のリストになっているため、移動方向に直して出力する
+  var res = ""
+  for i in 0..<now_path.count - 1 {
+    let diff = now_path[i + 1] - now_path[i]
+    if diff == 1 {
+      res.append("R")
+    } else if diff == -1 {
+      res.append("L")
+    } else if diff == W {
+      res.append("D")
+    } else if diff == -W {
+      res.append("U")
+    }
+  }
+  print(res)
+}
+
+func main() {
+  timer.reset()
+  input()
+  // 前計算などの準備
+  preprocess()
+  // 初期解を構築
+  var dfs_solver = DfsSolver()
+  dfs_solver.start()
+  var now_path_ = dfs_solver.best_path_
+  // 山登り法で解を改善
+  var solver = LocalSearchSolver(now_path_)
+  solver.hillClimb()
+  // 解を出力
+  var best_path = solver.best_path_
+  FileHandle.standardError.write(Data("visited tiles count: \(best_path.count)\n".utf8))
+  output(best_path)
+}
+
+main()

@@ -1,0 +1,33 @@
+{
+  "originHash" : "7fea790b02614b48c5e3bb0655625dff037d71b4eff586f450bf5aa0bb3a8d9f",
+  "pins" : [
+    {
+      "identity" : "swift-ac-foundation",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-foundation",
+      "state" : {
+        "branch" : "release/AtCoder/2025",
+        "revision" : "9affe451d311e3c82c7eb3aefd06b22565cf1508"
+      }
+    },
+    {
+      "identity" : "swift-ac-library",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-library",
+      "state" : {
+        "branch" : "release/AtCoder/2025",
+        "revision" : "528c893e8d9b74acbfd455781e9a4bb6c5a5a262"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections",
+      "state" : {
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
+      }
+    }
+  ],
+  "version" : 3
+}
