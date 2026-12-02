@@ -1,0 +1,97 @@
+name: Verify translations
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    container: swift:6.2.0-noble
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chapter: 02_intro
+            tools: https://img.atcoder.jp/intro-heuristics/tools.zip
+            mode: batch
+          - chapter: 03_koutiku
+            tools: https://img.atcoder.jp/ahc021/d17182d7.zip
+            mode: batch
+          - chapter: 04_local
+            tools: https://img.atcoder.jp/ahc002/c993bb7f09d9f8857fc90951fc6af11d.zip
+            mode: batch
+          - chapter: 05_mc
+            tools: https://img.atcoder.jp/ahc015/b639c75d.zip
+            mode: batch
+          - chapter: 06_bayes
+            tools: https://img.atcoder.jp/ahc003/c1ae4a8996958aa31f5f9d3aa3f51033.zip
+            mode: interactive
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check Swift version
+        run: |
+          swift --version | tee swift-version.txt
+          grep -Eq 'Swift version 6\.2(\.0)? ' swift-version.txt
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y curl unzip build-essential
+          curl --fail --silent --show-error --location https://sh.rustup.rs -o /tmp/rustup.sh
+          sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Build Swift samples
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+        run: swift build --package-path "$CHAPTER" -c release
+      - name: Prepare official tools and inputs
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+          TOOLS_URL: ${{ matrix.tools }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          curl --fail --location --retry 3 "$TOOLS_URL" -o /tmp/tools.zip
+          unzip -q /tmp/tools.zip -d "$CHAPTER"
+          cd "$CHAPTER/tools"
+          cargo build --release --bin gen
+          if [[ "$MODE" == interactive ]]; then
+            cargo build --release --bin tester
+          fi
+          seq 0 9 > ci-seeds.txt
+          target/release/gen ci-seeds.txt
+      - name: Verify inputs 0000–0009
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+          MODE: ${{ matrix.mode }}
+        run: |
+          bin_dir=$(swift build --package-path "$CHAPTER" -c release --show-bin-path)
+          executables=()
+          for source in "$CHAPTER"/Sources/*.swift; do
+            product=$(basename "$source" .swift)
+            executables+=("$bin_dir/$product")
+          done
+          bash scripts/verify.sh "$MODE" "$CHAPTER/tools" "${executables[@]}"
+      - name: Publish results
+        if: always()
+        env:
+          CHAPTER: ${{ matrix.chapter }}
+        run: |
+          if [[ -f "$CHAPTER/tools/out/summary.md" ]]; then
+            cat "$CHAPTER/tools/out/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-${{ matrix.chapter }}
+          path: |
+            ${{ matrix.chapter }}/tools/out/
+            swift-version.txt
+          retention-days: 14
