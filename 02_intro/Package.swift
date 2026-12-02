@@ -17,7 +17,7 @@ let samples: [(product: String, target: String)] = [
 ]
 
 let package = Package(
-    name: "Intro",
+    name: "02_intro",
     platforms: [.macOS(.v26)],
     products: samples.map { .executable(name: $0.product, targets: [$0.target]) },
     dependencies: [
