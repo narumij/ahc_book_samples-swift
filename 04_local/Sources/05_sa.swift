@@ -27,6 +27,7 @@
 
 // このファイルは ahc_book_samples の 04_local/src/05_sa.cpp を、生成AIを用いてSwiftに翻訳したものです。
 // 前提とする処理系: AtCoder Swift 6.2.0
+// Swiftへの移植作業: narumij / Astra
 import AcFoundation
 import MT19937
 

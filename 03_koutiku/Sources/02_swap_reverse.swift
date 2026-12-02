@@ -27,6 +27,7 @@
 
 // このファイルは ahc_book_samples の 03_koutiku/src/02_swap_reverse.cpp を、生成AIを用いてSwiftに翻訳したものです。
 // 前提とする処理系: AtCoder Swift 6.2.0
+// Swiftへの移植作業: narumij / Astra
 import AcFoundation
 
 let N = 30

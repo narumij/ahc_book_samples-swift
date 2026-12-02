@@ -26,6 +26,7 @@
 // ==== LICENSE END ====
 // このファイルは ahc_book_samples の 06_bayes/src/01_dijkstra.cpp を、生成AIを用いてSwiftに翻訳したものです。
 // 前提とする処理系: AtCoder Swift 6.2.0
+// Swiftへの移植作業: narumij / Astra
 
 import AcFoundation
 import Collections

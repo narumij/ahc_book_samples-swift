@@ -26,6 +26,7 @@
 // ==== LICENSE END ====
 // This file contains a modified version of the beam search library by eijirou.
 // https://eijirou-kyopro.hatenablog.com/entry/2024/02/01/115639
+// Swiftへの移植作業: narumij / Astra
 
 import AtCoder
 

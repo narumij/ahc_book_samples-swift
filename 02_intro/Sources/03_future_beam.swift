@@ -27,6 +27,7 @@
 
 // このファイルは ahc_book_samples の 02_intro/src/03_future_beam.cpp を、生成AIを用いてSwiftに翻訳したものです。
 // 前提とする処理系: AtCoder Swift 6.2.0
+// Swiftへの移植作業: narumij / Astra
 import AcFoundation
 
 let D = 365  // 日数
