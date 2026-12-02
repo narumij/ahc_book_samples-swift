@@ -27,9 +27,25 @@
 // This file contains a modified version of the beam search library by eijirou.
 // https://eijirou-kyopro.hatenablog.com/entry/2024/02/01/115639
 
+// このファイルは ahc_book_samples の 03_koutiku/src/lib/edge_beam.hpp を、生成AIを用いてSwiftに翻訳したものです。
+// 前提とする処理系: AtCoder Swift 6.2.0
 // Swift port by narumij and Astra
 
 import AtCoder
+
+/**************************************************************/
+// Euler Tour の辺を保持する差分更新ビームサーチライブラリ
+// Hashを用いた同一盤面除去をする場合は
+// Hash, Action, Score, State を自分で定義、実装して
+// using BeamSearchUser = BeamSearch<Hash, Action, Score, StateBase>;
+// Hashの処理を記述するのが面倒な場合は
+// Action, Score, State を自分で定義、実装して
+// using BeamSearchUser = BeamSearchNoHash<Action, Score, StateBase>;
+// と記述し、
+// BeamSearchUser beamSearch;
+// を用いてビームサーチを実行する。
+// Action以外はそれぞれのconceptに準拠している必要がある。
+/**************************************************************/
 
 protocol ScoreConcept: Comparable, ExpressibleByIntegerLiteral {
   static var min: Self { get }
