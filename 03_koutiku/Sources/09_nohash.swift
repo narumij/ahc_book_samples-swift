@@ -48,7 +48,6 @@ import MT19937
 /**************************************************************/
 
 // C++版のEdgeBeamSearchNoHash<Action, Score, StateBase>に対応する。
-// 翻訳を担当したAI（あすとら）の力量不足により汎用型として移植できず、
 // このサンプルのAction, Score, StateBaseを直接使う。
 // StateBase<Selector>はStateBaseとし、SelectorにはBeamSearchUser.Selectorを使う。
 struct EdgeBeamSearchNoHash {

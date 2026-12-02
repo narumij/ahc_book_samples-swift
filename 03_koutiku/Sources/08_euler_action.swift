@@ -91,7 +91,6 @@ struct HashMap {
 }
 
 // C++版のEdgeBeamSearch<Hash, Action, Score, StateBase>に対応する。
-// 翻訳を担当したAI（あすとら）の力量不足により汎用型として移植できず、
 // このサンプルのHash, Action, Score, StateBaseを直接使う。
 // StateBase<Selector>はStateBaseとし、SelectorにはBeamSearchUser.Selectorを使う。
 struct EdgeBeamSearch {
