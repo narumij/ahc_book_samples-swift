@@ -27,7 +27,7 @@
 
 // このファイルは ahc_book_samples の 04_local/src/02_beam.cpp を、生成AIを用いてSwiftに翻訳したものです。
 // 前提とする処理系: AtCoder Swift 6.2.0
-// Swiftへの移植作業: narumij / Astra
+// Swift port by narumij and Astra
 import AcFoundation
 
 let H = 50  // 盤面の縦方向の大きさ

@@ -29,7 +29,7 @@
 
 // このファイルは ahc_book_samples の 03_koutiku/src/08_euler_action.cpp を、生成AIを用いてSwiftに翻訳したものです。
 // 前提とする処理系: AtCoder Swift 6.2.0
-// Swiftへの移植作業: narumij / Astra
+// Swift port by narumij and Astra
 import AcFoundation
 import AtCoder
 import MT19937
@@ -426,17 +426,6 @@ extension EdgeBeamSearch {
   }
 }
 
-/*
-template <typename StateType, typename ScoreType, typename ActionType, typename SelectorType>
-concept StateConceptNoHash =
-    ScoreConcept<ScoreType> &&
-    requires(StateType state, SelectorType selector) {
-        { state.expand(std::declval<int>(), selector) } -> same_as<void>;
-        { state.advanceForward(std::declval<ActionType>()) } -> same_as<void>;
-        { state.advanceBackward(std::declval<ActionType>()) } -> same_as<void>;
-    };
-
-*/
 protocol StateConceptNoHash {
   associatedtype ScoreType: ScoreConcept
   associatedtype ActionType

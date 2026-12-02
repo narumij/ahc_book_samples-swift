@@ -26,7 +26,8 @@
 // ==== LICENSE END ====
 // This file contains a modified version of the beam search library by eijirou.
 // https://eijirou-kyopro.hatenablog.com/entry/2024/02/01/115639
-// Swiftへの移植作業: narumij / Astra
+
+// Swift port by narumij and Astra
 
 import AtCoder
 
@@ -422,17 +423,6 @@ extension EdgeBeamSearch {
   }
 }
 
-/*
-template <typename StateType, typename ScoreType, typename ActionType, typename SelectorType>
-concept StateConceptNoHash =
-    ScoreConcept<ScoreType> &&
-    requires(StateType state, SelectorType selector) {
-        { state.expand(std::declval<int>(), selector) } -> same_as<void>;
-        { state.advanceForward(std::declval<ActionType>()) } -> same_as<void>;
-        { state.advanceBackward(std::declval<ActionType>()) } -> same_as<void>;
-    };
-
-*/
 protocol StateConceptNoHash {
   associatedtype ScoreType: ScoreConcept
   associatedtype ActionType
