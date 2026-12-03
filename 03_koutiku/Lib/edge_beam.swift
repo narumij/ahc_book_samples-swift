@@ -156,7 +156,7 @@ enum EdgeBeamSearchInternal<Hash: HashConcept, Action, Score: ScoreConcept> {
   // ノードの候補から実際に追加するものを選ぶクラス
   // ビーム幅の個数だけ、評価がよいものを選ぶ
   // ハッシュ値が一致したものについては、評価がよいほうのみを残す
-  struct Selector {
+  struct Selector: ~Copyable {
     init(_ param: Param) {
       hash_to_index_ = HashMap(param.hash_map_capacity)
       beam_width = param.beam_width
@@ -495,7 +495,7 @@ enum EdgeBeamSearchNoHashInternal<Action, Score: ScoreConcept> {
   // ノードの候補から実際に追加するものを選ぶクラス
   // ビーム幅の個数だけ、評価がよいものを選ぶ
   // ハッシュ値が一致したものについては、評価がよいほうのみを残す
-  struct Selector {
+  struct Selector: ~Copyable {
 
     init(_ param: Param) {
       beam_width = param.beam_width
